@@ -229,24 +229,28 @@ private fun SudokuCell(
             col + 1,
             cell.value,
         )
+
         cell.value != 0 && cell.given -> stringResource(
             R.string.cell_given,
             row + 1,
             col + 1,
             cell.value,
         )
+
         cell.value != 0 -> stringResource(
             R.string.cell_value,
             row + 1,
             col + 1,
             cell.value,
         )
+
         cell.notes.isNotEmpty() -> stringResource(
             R.string.cell_notes,
             row + 1,
             col + 1,
             cell.notes.sorted().joinToString(" "),
         )
+
         else -> stringResource(R.string.cell_empty, row + 1, col + 1)
     }
 

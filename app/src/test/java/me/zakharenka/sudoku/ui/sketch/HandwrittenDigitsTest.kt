@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HandwrittenDigitsTest {
-
     @Test
     fun everyDigitHasValidStrokes() {
         assertEquals((1..9).toSet(), HandwrittenDigitStrokes.keys)

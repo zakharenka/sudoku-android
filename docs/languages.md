@@ -178,7 +178,7 @@ mandatory.
 9. Run the full check:
 
 ```bash
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+./gradlew :app:ktlintCheck :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
 ```
 
 10. Check the language on an emulator:

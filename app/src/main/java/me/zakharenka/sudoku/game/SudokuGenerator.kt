@@ -9,7 +9,6 @@ import kotlin.random.Random
  * kept only when the puzzle still has exactly one solution.
  */
 class SudokuGenerator(private val random: Random = Random.Default) {
-
     fun generate(difficulty: Difficulty): GeneratedPuzzle {
         var best: GeneratedPuzzle? = null
         val attempts = if (difficulty == Difficulty.EXPERT) 4 else 2

@@ -8,7 +8,6 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.net.toUri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -81,17 +80,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
-import java.text.SimpleDateFormat
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Date
-import java.util.Locale
-import me.zakharenka.sudoku.GameUiState
 import me.zakharenka.sudoku.BuildConfig
+import me.zakharenka.sudoku.GameUiState
 import me.zakharenka.sudoku.R
 import me.zakharenka.sudoku.SudokuViewModel
 import me.zakharenka.sudoku.data.DataError
@@ -122,6 +114,14 @@ import me.zakharenka.sudoku.ui.sketch.sketchOval
 import me.zakharenka.sudoku.ui.sketch.sketchRect
 import me.zakharenka.sudoku.ui.theme.HandFont
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
+import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
@@ -476,8 +476,8 @@ private fun GameControls(
     state: GameUiState,
     onNewGameClick: () -> Unit,
     viewModel: SudokuViewModel,
-    boardCellSize: Dp? = null,
     modifier: Modifier = Modifier,
+    boardCellSize: Dp? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -828,8 +828,8 @@ private fun DialogHeader(
     title: String,
     seed: Int,
     onDismiss: () -> Unit,
-    actions: @Composable RowScope.() -> Unit = {},
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = SudokuTheme.colors
 

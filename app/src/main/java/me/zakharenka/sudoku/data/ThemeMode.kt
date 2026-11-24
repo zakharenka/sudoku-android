@@ -3,7 +3,8 @@ package me.zakharenka.sudoku.data
 enum class ThemeMode(val key: String) {
     SYSTEM("system"),
     LIGHT("light"),
-    DARK("dark");
+    DARK("dark"),
+    ;
 
     companion object {
         fun fromKey(key: String?): ThemeMode =

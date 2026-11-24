@@ -6,7 +6,6 @@ import org.junit.Test
 import kotlin.random.Random
 
 class SudokuGeneratorTest {
-
     @Test
     fun solvedGridIsValid() {
         val generator = SudokuGenerator(Random(7))

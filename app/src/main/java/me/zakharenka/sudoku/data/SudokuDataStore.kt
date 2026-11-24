@@ -2,13 +2,13 @@ package me.zakharenka.sudoku.data
 
 import android.content.Context
 import android.util.AtomicFile
-import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.zakharenka.sudoku.game.SudokuData
+import java.io.File
+import java.io.IOException
 
 /**
  * One atomic JSON file in filesDir. All reads and writes share one mutex and

@@ -88,6 +88,12 @@ or web game engine is used here.
 # Unit tests
 ./gradlew :app:testDebugUnitTest
 
+# Kotlin formatting check
+./gradlew :app:ktlintCheck
+
+# Format Kotlin sources
+./gradlew :app:ktlintFormat
+
 # Android Lint
 ./gradlew :app:lintDebug
 
@@ -95,7 +101,7 @@ or web game engine is used here.
 ./gradlew :app:assembleRelease
 
 # Full check before completing a task
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+./gradlew :app:ktlintCheck :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
 ```
 
 Installing on a device or emulator:
@@ -116,8 +122,18 @@ contains the local SDK path and is not committed.
 - When changing rules, the generator, persistence or formatting, add or update
   tests.
 - There are no UI tests yet; do not add instrumentation tests unless necessary.
-- Lint warnings about available Gradle, AGP or dependency updates are expected
-  and are not errors.
+- Dependency update notices are handled by Dependabot; Android Lint treats
+  warnings as errors, so keep the lint report clean.
+
+## Code style
+
+- Formatting is enforced by ktlint; run `./gradlew :app:ktlintFormat` before
+  committing. The rule set is configured in `.editorconfig`.
+- Do not add `ktlint-disable` directives for formatting: adjust
+  `.editorconfig` when a rule does not fit the Compose code style.
+- Comments explain *why*, not *what*. Keep KDoc on domain and persistence
+  types whose contracts are not obvious from the signature.
+- Do not leave commented-out code or generated boilerplate comments.
 
 ## Git
 

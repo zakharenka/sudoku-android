@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -32,6 +31,7 @@ import me.zakharenka.sudoku.game.RecordStats
 import me.zakharenka.sudoku.game.SudokuData
 import me.zakharenka.sudoku.game.SudokuGenerator
 import me.zakharenka.sudoku.game.SudokuSession
+import java.io.IOException
 
 data class GameUiState(
     val difficulty: Difficulty = Difficulty.EASY,

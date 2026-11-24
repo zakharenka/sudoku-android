@@ -27,7 +27,7 @@
 
     <string name="timer_content_description">Time: %1$s</string>
     <string name="number_remaining" tools:ignore="PluralsCandidate">Digit %1$d, %2$d left</string>
-    <string name="number_armed">Digit %1$d selected</string>
+    <string name="number_armed" tools:ignore="PluralsCandidate">Digit %1$d selected</string>
     <string name="number_complete">Digit %1$d, all placed</string>
 
     <string name="cell_empty">Row %1$d, column %2$d, empty</string>

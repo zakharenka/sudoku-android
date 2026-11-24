@@ -127,9 +127,10 @@ Release build (R8, unsigned):
 The APK is written to `app/build/outputs/apk/release/app-release-unsigned.apk`.
 
 GitHub and Gitea run `.github/workflows/ci.yaml` on `ubuntu-latest`. A push to
-`master` and a pull request run the unit tests, `lintDebug` and
-`assembleDebug`. A tag `X.Y.Z` must match `app.version` and also builds the
-unsigned release APK and AAB. The artifacts are attached to the workflow run.
+`master` and a pull request run `ktlintCheck`, the unit tests, `lintDebug`,
+`assembleDebug` and `assembleRelease`. A tag `X.Y.Z` must match `app.version`
+and also builds the unsigned release APK and AAB. The artifacts are attached to
+the workflow run.
 
 ## Documentation
 
@@ -159,10 +160,17 @@ Covered: the puzzle generator, solution counting, game actions (input, notes,
 clear, undo, hint limit, victory), hidden and visible error modes, game
 record restore and record rules.
 
+Kotlin formatting is checked with ktlint:
+
+```bash
+./gradlew :app:ktlintCheck
+./gradlew :app:ktlintFormat
+```
+
 Full check before committing:
 
 ```bash
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+./gradlew :app:ktlintCheck :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
 ```
 
 Synthetic history for UI, import and performance checks:

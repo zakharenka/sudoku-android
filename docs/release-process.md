@@ -40,7 +40,7 @@ python3 scripts/set-version.py --check
 5. Run the full check:
 
    ```bash
-   ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+   ./gradlew :app:ktlintCheck :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
    ```
 
 6. Build the AAB for Google Play:

@@ -1,6 +1,12 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ktlint)
+}
+
+ktlint {
+    // Pin the engine so a plugin update cannot silently change formatting.
+    version.set("1.8.0")
 }
 
 android {
@@ -42,6 +48,16 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    lint {
+        warningsAsErrors = true
+        // Dependency updates are handled by Dependabot, not by the build.
+        disable += setOf(
+            "AndroidGradlePluginVersion",
+            "GradleDependency",
+            "NewerVersionAvailable",
+        )
     }
 }
 

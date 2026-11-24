@@ -1,11 +1,10 @@
 package me.zakharenka.sudoku
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.File
 
 class FdroidVersionTest {
-
     @Test
     fun fdroiddataVersionMatchesBuildConfig() {
         val versionFile = listOf(

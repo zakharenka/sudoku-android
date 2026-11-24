@@ -17,11 +17,13 @@ enum class DataError {
 
 sealed interface DataDecodeResult {
     data class Success(val data: SudokuData) : DataDecodeResult
+
     data class Failure(val error: DataError) : DataDecodeResult
 }
 
 sealed interface DataTransferResult {
     data object Success : DataTransferResult
+
     data class Failure(val error: DataError) : DataTransferResult
 }
 
@@ -46,11 +48,14 @@ object SudokuDataCodec {
                     put("puzzle", game.puzzle.joinToString(""))
                     put("solution", game.solution.joinToString(""))
                     put("values", game.values.joinToString(""))
-                    put("notes", JSONObject().apply {
-                        game.notes.toSortedMap().forEach { (index, notes) ->
-                            put(index.toString(), JSONArray(notes.sorted()))
-                        }
-                    })
+                    put(
+                        "notes",
+                        JSONObject().apply {
+                            game.notes.toSortedMap().forEach { (index, notes) ->
+                                put(index.toString(), JSONArray(notes.sorted()))
+                            }
+                        },
+                    )
                     put("hintsUsed", game.hintsUsed)
                     put("elapsedSeconds", game.elapsedSeconds)
                     put("createdAt", game.createdAt)
