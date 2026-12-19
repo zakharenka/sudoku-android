@@ -74,9 +74,9 @@ for distribution on Google Play and F-Droid.
 
 ## Stack
 
-- Kotlin 2.3.21, Jetpack Compose (Material 3), Compose BOM 2026.09.00;
-- AGP 9.4.1, Gradle 9.6, JDK 17+;
-- minSdk 26, targetSdk 37, compileSdk 37;
+- Kotlin 2.5.0, Jetpack Compose (Material 3), Compose BOM 2026.12.00;
+- AGP 9.5.3, Gradle 9.9.4, JDK 17+;
+- minSdk 26, targetSdk 37, compileSdk 37.1;
 - SharedPreferences for settings and one atomic local file for the current
   game and history;
 - `android:localeConfig` and native Android 13+ per-app language settings.

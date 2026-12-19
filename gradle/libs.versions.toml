@@ -1,12 +1,12 @@
 [versions]
-agp = "9.4.1"
-kotlin = "2.3.21"
-coreKtx = "1.10.1"
+agp = "9.5.3"
+kotlin = "2.5.0"
+coreKtx = "1.20.0"
 junit = "4.13.2"
-activityCompose = "1.13.0"
-lifecycle = "2.11.0"
-composeBom = "2026.09.00"
-ktlint = "14.2.0"
+activityCompose = "1.13.1"
+lifecycle = "2.11.1"
+composeBom = "2026.12.00"
+ktlint = "15.0.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

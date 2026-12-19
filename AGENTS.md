@@ -111,7 +111,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n me.zakharenka.sudoku/.MainActivity
 ```
 
-Requirements: JDK 17+, Android SDK 37, Gradle Wrapper 9.6. `local.properties`
+Requirements: JDK 17+, Android SDK 37.1, Gradle Wrapper 9.9.4. `local.properties`
 contains the local SDK path and is not committed.
 
 ## Tests

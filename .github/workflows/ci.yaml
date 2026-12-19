@@ -82,7 +82,7 @@ jobs:
           fi
           mkdir -p "${HOME}/.cache/sudoku-android/gradle"
           # The published SDK image stops at platform 36. Its licenses are already
-          # accepted, so Gradle installs platform 37 itself.
+          # accepted, so Gradle installs platform 37.1 itself.
           # Gradle runs as root in the image. Hand the build tree back to the
           # runner user here: a later chmod on the host cannot change root-owned files.
           docker run --rm \
