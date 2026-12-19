@@ -83,8 +83,9 @@ jobs:
           mkdir -p "${HOME}/.cache/sudoku-android/gradle"
           # The published SDK image stops at platform 36. Its licenses are already
           # accepted, so Gradle installs platform 37.1 itself.
-          # Gradle runs as root in the image. Hand the build tree back to the
-          # runner user here: a later chmod on the host cannot change root-owned files.
+          # Gradle runs as root in the image and creates root-owned 0700
+          # configuration-cache directories. Hand the whole tree back to the
+          # runner user so later cache steps can hash and archive it.
           docker run --rm \
             -e HOST_UID="$(id -u)" \
             -e HOST_GID="$(id -g)" \
@@ -92,7 +93,7 @@ jobs:
             -v "${HOME}/.cache/sudoku-android/gradle":/root/.gradle:z \
             -w /src \
             ghcr.io/cirruslabs/android-sdk:36 \
-            bash -c "set -euo pipefail; ./gradlew --no-daemon $tasks; chown -R \$HOST_UID:\$HOST_GID app/build"
+            bash -c "set -euo pipefail; ./gradlew --no-daemon $tasks; chown -R \$HOST_UID:\$HOST_GID ."
 
       - name: Upload failure reports
         if: failure()
