@@ -82,6 +82,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
+import me.zakharenka.sudoku.AppSettingsViewModel
 import me.zakharenka.sudoku.BuildConfig
 import me.zakharenka.sudoku.GameUiState
 import me.zakharenka.sudoku.R
@@ -89,31 +90,28 @@ import me.zakharenka.sudoku.SudokuViewModel
 import me.zakharenka.sudoku.data.DataError
 import me.zakharenka.sudoku.data.DataTransferResult
 import me.zakharenka.sudoku.data.ThemeMode
+import me.zakharenka.sudoku.data.ThemePalette
+import me.zakharenka.sudoku.data.UiStyle
 import me.zakharenka.sudoku.game.Difficulty
 import me.zakharenka.sudoku.game.GameRecord
 import me.zakharenka.sudoku.game.RecordStats
 import me.zakharenka.sudoku.game.formatDateTime
 import me.zakharenka.sudoku.game.formatTime
-import me.zakharenka.sudoku.ui.sketch.SketchButton
-import me.zakharenka.sudoku.ui.sketch.SketchIcon
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.CHECK
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.CLOCK
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.CLOSE
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.EXPORT
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.HISTORY
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.IMPORT
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.INFO
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.LANGUAGE
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.SETTINGS
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.TROPHY
-import me.zakharenka.sudoku.ui.sketch.SketchSurface
-import me.zakharenka.sudoku.ui.sketch.paperTexture
-import me.zakharenka.sudoku.ui.sketch.sketchFill
-import me.zakharenka.sudoku.ui.sketch.sketchLine
-import me.zakharenka.sudoku.ui.sketch.sketchOval
-import me.zakharenka.sudoku.ui.sketch.sketchRect
-import me.zakharenka.sudoku.ui.theme.HandFont
+import me.zakharenka.sudoku.ui.theme.AppButton
+import me.zakharenka.sudoku.ui.theme.AppIcon
+import me.zakharenka.sudoku.ui.theme.AppIcon.CHECK
+import me.zakharenka.sudoku.ui.theme.AppIcon.CLOCK
+import me.zakharenka.sudoku.ui.theme.AppIcon.CLOSE
+import me.zakharenka.sudoku.ui.theme.AppIcon.EXPORT
+import me.zakharenka.sudoku.ui.theme.AppIcon.HISTORY
+import me.zakharenka.sudoku.ui.theme.AppIcon.IMPORT
+import me.zakharenka.sudoku.ui.theme.AppIcon.INFO
+import me.zakharenka.sudoku.ui.theme.AppIcon.LANGUAGE
+import me.zakharenka.sudoku.ui.theme.AppIcon.SETTINGS
+import me.zakharenka.sudoku.ui.theme.AppIcon.TROPHY
+import me.zakharenka.sudoku.ui.theme.AppSurface
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
+import me.zakharenka.sudoku.ui.theme.themeColors
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -124,8 +122,12 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
+fun SudokuScreen(
+    viewModel: SudokuViewModel = viewModel(),
+    appSettings: AppSettingsViewModel = viewModel(),
+) {
     val colors = SudokuTheme.colors
+    val painter = SudokuTheme.painter
     val state = viewModel.uiState
 
     var showRecords by rememberSaveable { mutableStateOf(false) }
@@ -180,7 +182,8 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             .focusable(),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            paperTexture(
+            painter.background(
+                scope = this,
                 base = colors.paper,
                 speckle = colors.paperSpeckle,
                 seed = 7,
@@ -228,8 +231,8 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                     isWide = isWide,
                     contentMax = contentMax,
                     boardMax = wideBoardMax,
-                    straightGrid = viewModel.straightGrid,
-                    sameHighlight = viewModel.sameHighlight,
+                    straightGrid = appSettings.straightGrid,
+                    sameHighlight = appSettings.sameHighlight,
                     winDismissed = winDismissed,
                     onDismissWin = { dismissedGameId = state.gameId },
                     onNewGameClick = { showNewGameDialog = true },
@@ -269,12 +272,16 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
 
     if (showSettings) {
         SettingsDialog(
-            themeMode = viewModel.themeMode,
-            onThemeModeChange = viewModel::updateThemeMode,
-            straightGrid = viewModel.straightGrid,
-            onStraightGridChange = viewModel::updateStraightGrid,
-            sameHighlight = viewModel.sameHighlight,
-            onSameHighlightChange = viewModel::updateSameHighlight,
+            themeMode = appSettings.themeMode,
+            onThemeModeChange = appSettings::updateThemeMode,
+            themePalette = appSettings.themePalette,
+            onThemePaletteChange = appSettings::updateThemePalette,
+            uiStyle = appSettings.uiStyle,
+            onUiStyleChange = appSettings::updateUiStyle,
+            straightGrid = appSettings.straightGrid,
+            onStraightGridChange = appSettings::updateStraightGrid,
+            sameHighlight = appSettings.sameHighlight,
+            onSameHighlightChange = appSettings::updateSameHighlight,
             onExport = viewModel::exportData,
             onImport = viewModel::importData,
             onDismiss = { showSettings = false },
@@ -377,7 +384,7 @@ private fun GamePanel(
 ) {
     val colors = SudokuTheme.colors
 
-    SketchSurface(
+    AppSurface(
         modifier = Modifier
             .widthIn(max = contentMax)
             .fillMaxWidth(),
@@ -519,7 +526,7 @@ private fun BoardBox(
     val colors = SudokuTheme.colors
 
     Box(modifier = modifier.aspectRatio(1f)) {
-        SketchSurface(
+        AppSurface(
             modifier = Modifier.fillMaxSize(),
             fill = colors.paperAlt,
             border = null,
@@ -579,7 +586,7 @@ private fun Header(
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SketchLogo(if (isWide) 56.dp else 50.dp)
+        AppLogo(if (isWide) 56.dp else 50.dp)
 
         Spacer(Modifier.width(if (isWide) 12.dp else 8.dp))
 
@@ -587,7 +594,7 @@ private fun Header(
             text = stringResource(R.string.app_name),
             style = TextStyle(
                 color = colors.ink,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = FontWeight.Bold,
             ),
             maxLines = 1,
@@ -631,7 +638,7 @@ private fun Header(
 
 @Composable
 private fun HeaderIconButton(
-    icon: SketchIcon,
+    icon: AppIcon,
     description: String,
     seed: Int,
     size: Dp,
@@ -639,7 +646,7 @@ private fun HeaderIconButton(
 ) {
     val colors = SudokuTheme.colors
 
-    SketchButton(
+    AppButton(
         onClick = onClick,
         modifier = Modifier.size(size),
         fill = colors.paperSunken,
@@ -648,7 +655,7 @@ private fun HeaderIconButton(
         contentPadding = PaddingValues(0.dp),
         description = description,
     ) {
-        SketchIcon(
+        AppIcon(
             icon = icon,
             tint = colors.inkSoft,
             modifier = Modifier.size(22.dp),
@@ -657,10 +664,11 @@ private fun HeaderIconButton(
 }
 
 @Composable
-private fun SketchLogo(size: Dp) {
+private fun AppLogo(size: Dp) {
     val colors = SudokuTheme.colors
+    val painter = SudokuTheme.painter
 
-    SketchSurface(
+    AppSurface(
         modifier = Modifier.size(size),
         fill = colors.accentWash,
         border = colors.ink,
@@ -678,7 +686,8 @@ private fun SketchLogo(size: Dp) {
 
             for (index in 1..2) {
                 val offset = index * cell
-                sketchLine(
+                painter.line(
+                    scope = this,
                     start = Offset(offset, 0f),
                     end = Offset(offset, this.size.height),
                     color = colors.ink,
@@ -686,7 +695,8 @@ private fun SketchLogo(size: Dp) {
                     seed = 720 + index,
                     wobble = 0.7.dp.toPx(),
                 )
-                sketchLine(
+                painter.line(
+                    scope = this,
                     start = Offset(0f, offset),
                     end = Offset(this.size.width, offset),
                     color = colors.ink,
@@ -696,14 +706,16 @@ private fun SketchLogo(size: Dp) {
                 )
             }
 
-            sketchFill(
+            painter.fill(
+                scope = this,
                 topLeft = Offset(cell, cell),
                 size = Size(cell, cell),
                 color = colors.paperAlt,
                 seed = 740,
                 wobble = 0.8.dp.toPx(),
             )
-            sketchRect(
+            painter.rect(
+                scope = this,
                 topLeft = Offset(cell, cell),
                 size = Size(cell, cell),
                 color = colors.ink,
@@ -717,7 +729,7 @@ private fun SketchLogo(size: Dp) {
             text = "9",
             color = colors.ink,
             fontSize = 24.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.Center),
         )
@@ -725,7 +737,7 @@ private fun SketchLogo(size: Dp) {
 }
 
 @Composable
-private fun SketchDialog(
+private fun AppDialog(
     title: String,
     onDismiss: () -> Unit,
     seed: Int,
@@ -749,7 +761,7 @@ private fun SketchDialog(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                SketchSurface(
+                AppSurface(
                     modifier = Modifier
                         .widthIn(max = 520.dp)
                         .fillMaxWidth()
@@ -804,6 +816,7 @@ private fun SketchDialog(
 @Composable
 private fun DialogDivider(seed: Int) {
     val colors = SudokuTheme.colors
+    val painter = SudokuTheme.painter
 
     Canvas(
         modifier = Modifier
@@ -811,7 +824,8 @@ private fun DialogDivider(seed: Int) {
             .padding(horizontal = 18.dp)
             .height(2.dp),
     ) {
-        sketchLine(
+        painter.line(
+            scope = this,
             start = Offset(0f, size.height / 2f),
             end = Offset(size.width, size.height / 2f),
             color = colors.gridLine,
@@ -841,7 +855,7 @@ private fun DialogHeader(
             text = title,
             style = TextStyle(
                 color = colors.ink,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = FontWeight.Bold,
             ),
             maxLines = 1,
@@ -859,7 +873,7 @@ private fun DialogHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             actions()
-            SketchButton(
+            AppButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .size(44.dp)
@@ -869,7 +883,7 @@ private fun DialogHeader(
                 seed = seed,
                 contentPadding = PaddingValues(0.dp),
             ) {
-                SketchIcon(
+                AppIcon(
                     icon = CLOSE,
                     tint = colors.inkSoft,
                     modifier = Modifier.size(20.dp),
@@ -887,7 +901,7 @@ private fun RecordsDialog(
     val colors = SudokuTheme.colors
     var showMistakes by remember { mutableStateOf(false) }
 
-    SketchDialog(
+    AppDialog(
         title = stringResource(R.string.records_title),
         onDismiss = onDismiss,
         seed = 800,
@@ -924,7 +938,7 @@ private fun RecordsDialog(
             ),
             color = colors.inkSoft,
             fontSize = 13.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             lineHeight = 18.sp,
         )
 
@@ -943,7 +957,7 @@ private fun RecordsDialog(
                         text = stringResource(difficulty.labelRes()),
                         color = colors.inkSoft,
                         fontSize = 20.sp,
-                        fontFamily = HandFont,
+                        fontFamily = SudokuTheme.font,
                     )
                     Text(
                         text = stringResource(
@@ -952,14 +966,14 @@ private fun RecordsDialog(
                         ),
                         color = colors.inkSoft.copy(alpha = 0.7f),
                         fontSize = 14.sp,
-                        fontFamily = HandFont,
+                        fontFamily = SudokuTheme.font,
                     )
                 }
                 Text(
                     text = record.bestSeconds?.let(::formatTime) ?: "—",
                     color = colors.accent,
                     fontSize = 23.sp,
-                    fontFamily = HandFont,
+                    fontFamily = SudokuTheme.font,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -978,7 +992,7 @@ private fun ModeButton(
 ) {
     val colors = SudokuTheme.colors
 
-    SketchButton(
+    AppButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 46.dp),
         fill = colors.paperSunken,
@@ -991,7 +1005,7 @@ private fun ModeButton(
             text = label,
             color = if (active) colors.accent else colors.inkSoft,
             fontSize = 16.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
             textAlign = TextAlign.Center,
@@ -1019,7 +1033,7 @@ private fun HistoryDialog(
     }
     val useLazyList = games.size > HISTORY_LAZY_THRESHOLD
 
-    SketchDialog(
+    AppDialog(
         title = stringResource(R.string.history_title),
         onDismiss = onDismiss,
         seed = 807,
@@ -1039,9 +1053,9 @@ private fun HistoryDialog(
                 text = stringResource(R.string.history_empty),
                 color = colors.inkSoft,
                 fontSize = 17.sp,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
             )
-            return@SketchDialog
+            return@AppDialog
         }
 
         if (useLazyList) {
@@ -1088,7 +1102,7 @@ private fun HistoryDateHeader(date: LocalDate, formatter: DateTimeFormatter) {
         text = date.format(formatter),
         color = SudokuTheme.colors.inkSoft,
         fontSize = 15.sp,
-        fontFamily = HandFont,
+        fontFamily = SudokuTheme.font,
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.6.sp,
         modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
@@ -1138,7 +1152,7 @@ private fun HistoryRow(
                     text = stringResource(game.difficulty.labelRes()),
                     color = colors.ink,
                     fontSize = 18.sp,
-                    fontFamily = HandFont,
+                    fontFamily = SudokuTheme.font,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.width(6.dp))
@@ -1149,7 +1163,7 @@ private fun HistoryRow(
                         text = stringResource(R.string.history_current),
                         color = colors.accent,
                         fontSize = 13.sp,
-                        fontFamily = HandFont,
+                        fontFamily = SudokuTheme.font,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -1161,7 +1175,7 @@ private fun HistoryRow(
                 ),
                 color = colors.inkSoft,
                 fontSize = 13.sp,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 lineHeight = 17.sp,
             )
             Text(
@@ -1178,7 +1192,7 @@ private fun HistoryRow(
                 },
                 color = colors.inkSoft,
                 fontSize = 13.sp,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 lineHeight = 17.sp,
             )
             Row(
@@ -1193,7 +1207,7 @@ private fun HistoryRow(
                     ),
                     color = colors.accent,
                     fontSize = 13.sp,
-                    fontFamily = HandFont,
+                    fontFamily = SudokuTheme.font,
                     fontWeight = FontWeight.Bold,
                 )
                 if (statsText.isNotEmpty()) {
@@ -1202,7 +1216,7 @@ private fun HistoryRow(
                         text = statsText,
                         color = colors.inkSoft,
                         fontSize = 13.sp,
-                        fontFamily = HandFont,
+                        fontFamily = SudokuTheme.font,
                         textAlign = TextAlign.End,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -1221,7 +1235,7 @@ private fun HistoryStatusIcon(solved: Boolean) {
         if (solved) R.string.history_status_solved else R.string.history_status_in_progress,
     )
 
-    SketchIcon(
+    AppIcon(
         icon = if (solved) CHECK else CLOCK,
         tint = if (solved) colors.success else colors.accentSoft,
         modifier = Modifier
@@ -1236,6 +1250,7 @@ private fun PuzzleThumbnail(
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
+    val font = SudokuTheme.font
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
     val description = stringResource(R.string.history_puzzle_preview)
@@ -1248,7 +1263,7 @@ private fun PuzzleThumbnail(
         val strongWidth = 1.3.dp.toPx()
         val textStyle = TextStyle(
             color = colors.ink,
-            fontFamily = HandFont,
+            fontFamily = font,
             fontWeight = FontWeight.Bold,
             fontSize = with(density) { (cell * 0.78f).toSp() },
         )
@@ -1312,7 +1327,7 @@ private fun PuzzleThumbnail(
 private fun RulesDialog(onDismiss: () -> Unit) {
     val colors = SudokuTheme.colors
 
-    SketchDialog(
+    AppDialog(
         title = stringResource(R.string.rules_title),
         onDismiss = onDismiss,
         seed = 810,
@@ -1329,7 +1344,7 @@ private fun RulesDialog(onDismiss: () -> Unit) {
             text = stringResource(R.string.rules_text),
             color = colors.inkSoft,
             fontSize = 17.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             lineHeight = 24.sp,
         )
     }
@@ -1344,7 +1359,7 @@ private fun RuleLine(text: String) {
             text = "•",
             color = colors.accent,
             fontSize = 20.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.width(8.dp))
@@ -1352,7 +1367,7 @@ private fun RuleLine(text: String) {
             text = text,
             color = colors.ink,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             lineHeight = 24.sp,
         )
     }
@@ -1362,6 +1377,10 @@ private fun RuleLine(text: String) {
 private fun SettingsDialog(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
+    themePalette: ThemePalette,
+    onThemePaletteChange: (ThemePalette) -> Unit,
+    uiStyle: UiStyle,
+    onUiStyleChange: (UiStyle) -> Unit,
     straightGrid: Boolean,
     onStraightGridChange: (Boolean) -> Unit,
     sameHighlight: Boolean,
@@ -1398,17 +1417,54 @@ private fun SettingsDialog(
         }
     }
 
-    SketchDialog(
+    AppDialog(
         title = stringResource(R.string.settings_title),
         onDismiss = onDismiss,
         seed = 820,
     ) {
+        SectionLabel(stringResource(R.string.settings_color_theme))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            ThemePalette.entries.forEachIndexed { index, palette ->
+                val active = themePalette == palette
+
+                AppButton(
+                    onClick = { onThemePaletteChange(palette) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 76.dp),
+                    fill = colors.paperSunken,
+                    border = colors.gridLine,
+                    active = active,
+                    seed = 825 + index,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        PaletteSwatch(palette = palette)
+                        Spacer(Modifier.height(5.dp))
+                        Text(
+                            text = stringResource(palette.labelRes()),
+                            color = if (active) colors.accent else colors.ink,
+                            fontSize = 15.sp,
+                            fontFamily = SudokuTheme.font,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+
         SectionLabel(stringResource(R.string.settings_theme))
 
         ThemeMode.entries.forEachIndexed { index, mode ->
             val active = themeMode == mode
 
-            SketchButton(
+            AppButton(
                 onClick = { onThemeModeChange(mode) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1423,13 +1479,13 @@ private fun SettingsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    SketchRadio(active = active)
+                    AppRadio(active = active)
                     Spacer(Modifier.width(10.dp))
                     Text(
                         text = stringResource(mode.labelRes()),
                         color = if (active) colors.accent else colors.ink,
                         fontSize = 19.sp,
-                        fontFamily = HandFont,
+                        fontFamily = SudokuTheme.font,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                     )
                 }
@@ -1438,16 +1494,57 @@ private fun SettingsDialog(
             Spacer(Modifier.height(6.dp))
         }
 
+        SectionLabel(stringResource(R.string.settings_style))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            UiStyle.entries.forEachIndexed { index, style ->
+                val active = uiStyle == style
+
+                AppButton(
+                    onClick = { onUiStyleChange(style) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 50.dp),
+                    fill = colors.paperSunken,
+                    border = colors.gridLine,
+                    active = active,
+                    seed = 838 + index,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AppRadio(active = active)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(style.labelRes()),
+                            color = if (active) colors.accent else colors.ink,
+                            fontSize = 16.sp,
+                            fontFamily = SudokuTheme.font,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 2,
+                        )
+                    }
+                }
+            }
+        }
+
         SectionLabel(stringResource(R.string.settings_board))
 
-        SettingsCheckRow(
-            label = stringResource(R.string.settings_straight_grid),
-            checked = straightGrid,
-            seed = 835,
-            onToggle = { onStraightGridChange(!straightGrid) },
-        )
+        if (uiStyle == UiStyle.SKETCH) {
+            SettingsCheckRow(
+                label = stringResource(R.string.settings_straight_grid),
+                checked = straightGrid,
+                seed = 835,
+                onToggle = { onStraightGridChange(!straightGrid) },
+            )
 
-        Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(6.dp))
+        }
 
         SettingsCheckRow(
             label = stringResource(R.string.settings_same_digits),
@@ -1462,7 +1559,7 @@ private fun SettingsDialog(
             text = stringResource(R.string.settings_language_current, currentLanguage),
             color = colors.ink,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             modifier = Modifier.padding(top = 16.dp),
         )
 
@@ -1499,7 +1596,7 @@ private fun SettingsDialog(
         if (pendingImport != null) {
             Spacer(Modifier.height(10.dp))
 
-            SketchSurface(
+            AppSurface(
                 modifier = Modifier.fillMaxWidth(),
                 fill = colors.dangerWash,
                 border = colors.danger,
@@ -1512,13 +1609,13 @@ private fun SettingsDialog(
                         text = stringResource(R.string.settings_import_confirm),
                         color = colors.danger,
                         fontSize = 17.sp,
-                        fontFamily = HandFont,
+                        fontFamily = SudokuTheme.font,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SketchButton(
+                        AppButton(
                             onClick = {
                                 val uri = pendingImport?.let(Uri::parse)
                                 pendingImport = null
@@ -1540,11 +1637,11 @@ private fun SettingsDialog(
                                 text = stringResource(R.string.settings_import_yes),
                                 color = colors.danger,
                                 fontSize = 17.sp,
-                                fontFamily = HandFont,
+                                fontFamily = SudokuTheme.font,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
-                        SketchButton(
+                        AppButton(
                             onClick = { pendingImport = null },
                             modifier = Modifier.height(44.dp),
                             fill = colors.paperSunken,
@@ -1556,7 +1653,7 @@ private fun SettingsDialog(
                                 text = stringResource(R.string.settings_import_no),
                                 color = colors.inkSoft,
                                 fontSize = 17.sp,
-                                fontFamily = HandFont,
+                                fontFamily = SudokuTheme.font,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -1577,7 +1674,7 @@ private fun SettingsDialog(
                     colors.danger
                 },
                 fontSize = 17.sp,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
@@ -1590,7 +1687,7 @@ private fun SettingsDialog(
             text = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME),
             color = colors.inkSoft,
             fontSize = 17.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
         )
 
         Spacer(Modifier.height(10.dp))
@@ -1645,7 +1742,7 @@ private fun NewGameDialog(
     var selected by remember(initialDifficulty) { mutableStateOf(initialDifficulty) }
     var showErrors by remember(initialShowErrors) { mutableStateOf(initialShowErrors) }
 
-    SketchDialog(
+    AppDialog(
         title = stringResource(R.string.new_game),
         onDismiss = onDismiss,
         seed = 860,
@@ -1654,7 +1751,7 @@ private fun NewGameDialog(
             text = stringResource(R.string.new_game_confirm),
             color = colors.inkSoft,
             fontSize = 17.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             lineHeight = 24.sp,
         )
 
@@ -1663,7 +1760,7 @@ private fun NewGameDialog(
         Difficulty.entries.forEachIndexed { index, difficulty ->
             val active = difficulty == selected
 
-            SketchButton(
+            AppButton(
                 onClick = { selected = difficulty },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1678,21 +1775,21 @@ private fun NewGameDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    SketchRadio(active = active)
+                    AppRadio(active = active)
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
                             text = stringResource(difficulty.labelRes()),
                             color = if (active) colors.accent else colors.ink,
                             fontSize = 19.sp,
-                            fontFamily = HandFont,
+                            fontFamily = SudokuTheme.font,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                         )
                         Text(
                             text = stringResource(difficulty.noteRes()),
                             color = colors.inkSoft,
                             fontSize = 14.sp,
-                            fontFamily = HandFont,
+                            fontFamily = SudokuTheme.font,
                         )
                     }
                 }
@@ -1714,7 +1811,7 @@ private fun NewGameDialog(
             text = stringResource(R.string.new_game_show_errors_note),
             color = colors.inkSoft,
             fontSize = 13.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             lineHeight = 18.sp,
             modifier = Modifier.padding(start = 32.dp, top = 4.dp, end = 4.dp),
         )
@@ -1725,7 +1822,7 @@ private fun NewGameDialog(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SketchButton(
+            AppButton(
                 onClick = { onStart(selected, showErrors) },
                 modifier = Modifier
                     .weight(1f)
@@ -1740,12 +1837,12 @@ private fun NewGameDialog(
                     text = stringResource(R.string.new_game_start),
                     color = colors.accent,
                     fontSize = 18.sp,
-                    fontFamily = HandFont,
+                    fontFamily = SudokuTheme.font,
                     fontWeight = FontWeight.Bold,
                 )
             }
 
-            SketchButton(
+            AppButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .weight(1f)
@@ -1759,7 +1856,7 @@ private fun NewGameDialog(
                     text = stringResource(R.string.new_game_cancel),
                     color = colors.inkSoft,
                     fontSize = 18.sp,
-                    fontFamily = HandFont,
+                    fontFamily = SudokuTheme.font,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -1775,7 +1872,7 @@ private fun SectionLabel(text: String) {
         text = text,
         color = colors.inkSoft,
         fontSize = 14.sp,
-        fontFamily = HandFont,
+        fontFamily = SudokuTheme.font,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp,
         modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
@@ -1783,12 +1880,14 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun SketchRadio(active: Boolean) {
+private fun AppRadio(active: Boolean) {
     val colors = SudokuTheme.colors
+    val painter = SudokuTheme.painter
 
     Canvas(Modifier.size(22.dp)) {
         val stroke = 1.5.dp.toPx()
-        sketchOval(
+        painter.oval(
+            scope = this,
             center = Offset(size.width / 2f, size.height / 2f),
             radiusX = size.width / 2f - stroke,
             radiusY = size.height / 2f - stroke,
@@ -1809,15 +1908,17 @@ private fun SketchRadio(active: Boolean) {
 }
 
 @Composable
-private fun SketchCheck(checked: Boolean) {
+private fun AppCheck(checked: Boolean) {
     val colors = SudokuTheme.colors
+    val painter = SudokuTheme.painter
 
     Canvas(Modifier.size(22.dp)) {
         val side = size.minDimension
         val stroke = 1.5.dp.toPx()
         val inset = stroke
 
-        sketchRect(
+        painter.rect(
+            scope = this,
             topLeft = Offset(inset, inset),
             size = Size(side - inset * 2f, side - inset * 2f),
             color = if (checked) colors.accent else colors.inkSoft,
@@ -1828,7 +1929,8 @@ private fun SketchCheck(checked: Boolean) {
         )
 
         if (checked) {
-            sketchLine(
+            painter.line(
+                scope = this,
                 start = Offset(side * 0.22f, side * 0.52f),
                 end = Offset(side * 0.43f, side * 0.75f),
                 color = colors.accent,
@@ -1837,7 +1939,8 @@ private fun SketchCheck(checked: Boolean) {
                 wobble = 0.4.dp.toPx(),
                 passes = 1,
             )
-            sketchLine(
+            painter.line(
+                scope = this,
                 start = Offset(side * 0.43f, side * 0.75f),
                 end = Offset(side * 0.8f, side * 0.25f),
                 color = colors.accent,
@@ -1859,7 +1962,7 @@ private fun SettingsCheckRow(
 ) {
     val colors = SudokuTheme.colors
 
-    SketchButton(
+    AppButton(
         onClick = onToggle,
         modifier = Modifier
             .fillMaxWidth()
@@ -1874,13 +1977,13 @@ private fun SettingsCheckRow(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SketchCheck(checked = checked)
+            AppCheck(checked = checked)
             Spacer(Modifier.width(10.dp))
             Text(
                 text = label,
                 color = if (checked) colors.accent else colors.ink,
                 fontSize = 19.sp,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal,
             )
         }
@@ -1889,7 +1992,7 @@ private fun SettingsCheckRow(
 
 @Composable
 private fun SettingsActionButton(
-    icon: SketchIcon,
+    icon: AppIcon,
     label: String,
     seed: Int,
     modifier: Modifier = Modifier,
@@ -1897,7 +2000,7 @@ private fun SettingsActionButton(
 ) {
     val colors = SudokuTheme.colors
 
-    SketchButton(
+    AppButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 50.dp),
         fill = colors.paperSunken,
@@ -1909,7 +2012,7 @@ private fun SettingsActionButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            SketchIcon(
+            AppIcon(
                 icon = icon,
                 tint = colors.inkSoft,
                 modifier = Modifier.size(20.dp),
@@ -1918,7 +2021,7 @@ private fun SettingsActionButton(
                 text = label,
                 color = colors.ink,
                 fontSize = 16.sp,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -1929,6 +2032,57 @@ private fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
+}
+
+private fun ThemePalette.labelRes(): Int = when (this) {
+    ThemePalette.PAPER -> R.string.theme_paper
+    ThemePalette.OCEAN -> R.string.theme_ocean
+    ThemePalette.FOREST -> R.string.theme_forest
+}
+
+private fun UiStyle.labelRes(): Int = when (this) {
+    UiStyle.SKETCH -> R.string.style_sketch
+    UiStyle.FLAT -> R.string.style_flat
+}
+
+@Composable
+private fun PaletteSwatch(palette: ThemePalette) {
+    val light = themeColors(palette = palette, dark = false)
+    val dark = themeColors(palette = palette, dark = true)
+    val border = SudokuTheme.colors.gridLineStrong
+
+    Canvas(Modifier.size(width = 34.dp, height = 22.dp)) {
+        val gap = 2.dp.toPx()
+        val blockWidth = (size.width - gap) / 2f
+        val accentTop = size.height * 0.65f
+
+        drawRect(
+            color = light.paper,
+            topLeft = Offset(0f, 0f),
+            size = Size(blockWidth, size.height),
+        )
+        drawRect(
+            color = light.accent,
+            topLeft = Offset(0f, accentTop),
+            size = Size(blockWidth, size.height - accentTop),
+        )
+        drawRect(
+            color = dark.paper,
+            topLeft = Offset(blockWidth + gap, 0f),
+            size = Size(blockWidth, size.height),
+        )
+        drawRect(
+            color = dark.accent,
+            topLeft = Offset(blockWidth + gap, accentTop),
+            size = Size(blockWidth, size.height - accentTop),
+        )
+        drawRect(
+            color = border,
+            topLeft = Offset(0f, 0f),
+            size = size,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+        )
+    }
 }
 
 private fun Difficulty.labelRes(): Int = when (this) {

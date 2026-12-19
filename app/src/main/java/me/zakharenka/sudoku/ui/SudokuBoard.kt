@@ -35,10 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.zakharenka.sudoku.R
 import me.zakharenka.sudoku.game.Cell
-import me.zakharenka.sudoku.ui.sketch.HandwrittenDigit
-import me.zakharenka.sudoku.ui.sketch.sketchFill
-import me.zakharenka.sudoku.ui.sketch.sketchLine
-import me.zakharenka.sudoku.ui.sketch.sketchRect
+import me.zakharenka.sudoku.ui.theme.AppDigit
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 /** Stroke width of the outer board frame. */
@@ -59,6 +56,7 @@ fun SudokuBoard(
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
+    val painter = SudokuTheme.painter
     val displayCells = if (cells.size == 81) cells else EmptyCells
     val selectedValue = selectedIndex?.let { displayCells.getOrNull(it)?.value } ?: 0
     // In fast mode the armed digit drives the highlight immediately, so the
@@ -115,37 +113,26 @@ fun SudokuBoard(
                 val width = if (thick) 2.dp.toPx() else 1.dp.toPx()
                 val offset = index * cellPx
 
-                if (straightGrid) {
-                    drawLine(
-                        color = color,
-                        start = Offset(offset, 0f),
-                        end = Offset(offset, size.height),
-                        strokeWidth = width,
-                    )
-                    drawLine(
-                        color = color,
-                        start = Offset(0f, offset),
-                        end = Offset(size.width, offset),
-                        strokeWidth = width,
-                    )
-                } else {
-                    sketchLine(
-                        start = Offset(offset, 0f),
-                        end = Offset(offset, size.height),
-                        color = color,
-                        strokeWidth = width,
-                        seed = 1_000 + index,
-                        wobble = 1.dp.toPx(),
-                    )
-                    sketchLine(
-                        start = Offset(0f, offset),
-                        end = Offset(size.width, offset),
-                        color = color,
-                        strokeWidth = width,
-                        seed = 2_000 + index,
-                        wobble = 1.dp.toPx(),
-                    )
-                }
+                painter.line(
+                    scope = this,
+                    start = Offset(offset, 0f),
+                    end = Offset(offset, size.height),
+                    color = color,
+                    strokeWidth = width,
+                    seed = 1_000 + index,
+                    wobble = 1.dp.toPx(),
+                    crisp = straightGrid,
+                )
+                painter.line(
+                    scope = this,
+                    start = Offset(0f, offset),
+                    end = Offset(size.width, offset),
+                    color = color,
+                    strokeWidth = width,
+                    seed = 2_000 + index,
+                    wobble = 1.dp.toPx(),
+                    crisp = straightGrid,
+                )
             }
         }
     }
@@ -161,6 +148,7 @@ internal fun SudokuBoardFrame(
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
+    val painter = SudokuTheme.painter
 
     Canvas(modifier.fillMaxSize()) {
         val stroke = BoardFrameStroke.toPx()
@@ -169,23 +157,16 @@ internal fun SudokuBoardFrame(
         val topLeft = Offset(0f, 0f)
         val frameSize = Size(size.width, size.height)
 
-        if (straightGrid) {
-            drawRect(
-                color = colors.gridLineStrong,
-                topLeft = topLeft,
-                size = frameSize,
-                style = Stroke(width = stroke),
-            )
-        } else {
-            sketchRect(
-                topLeft = topLeft,
-                size = frameSize,
-                color = colors.gridLineStrong,
-                strokeWidth = stroke,
-                seed = 20,
-                wobble = 1.1.dp.toPx(),
-            )
-        }
+        painter.rect(
+            scope = this,
+            topLeft = topLeft,
+            size = frameSize,
+            color = colors.gridLineStrong,
+            strokeWidth = stroke,
+            seed = 20,
+            wobble = 1.1.dp.toPx(),
+            crisp = straightGrid,
+        )
     }
 }
 
@@ -204,6 +185,7 @@ private fun SudokuCell(
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
+    val painter = SudokuTheme.painter
     val wash = when {
         selected && cell.error -> colors.dangerWash
         selected -> colors.accentSoft.copy(alpha = 0.32f)
@@ -258,7 +240,8 @@ private fun SudokuCell(
         modifier = modifier
             .drawBehind {
                 if (wash.alpha > 0f) {
-                    sketchFill(
+                    painter.fill(
+                        scope = this,
                         topLeft = Offset(0f, 0f),
                         size = Size(size.width, size.height),
                         color = wash,
@@ -267,7 +250,7 @@ private fun SudokuCell(
                     )
                 }
 
-                if (selected) {
+                if (selected && painter.usesSelectionHatch) {
                     val hatch = if (cell.error) {
                         colors.danger.copy(alpha = 0.18f)
                     } else {
@@ -288,7 +271,8 @@ private fun SudokuCell(
                             Offset(size.width, offset - size.width)
                         }
 
-                        sketchLine(
+                        painter.line(
+                            scope = this,
                             start = start,
                             end = end,
                             color = hatch,
@@ -316,7 +300,7 @@ private fun SudokuCell(
             },
         contentAlignment = Alignment.Center,
     ) {
-        HandwrittenDigit(
+        AppDigit(
             value = cell.value,
             color = textColor,
             seed = 7_000 + row * 9 + col,
@@ -382,7 +366,7 @@ private fun NotesGrid(
                         val digitSize = minOf(maxWidth, maxHeight) * 0.88f
 
                         if (digit in notes) {
-                            HandwrittenDigit(
+                            AppDigit(
                                 value = digit,
                                 color = if (highlighted) colors.ink else color,
                                 seed = digitSeed,

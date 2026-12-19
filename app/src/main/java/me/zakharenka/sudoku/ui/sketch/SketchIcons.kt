@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -43,6 +44,7 @@ fun SketchIcon(
     tint: Color,
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 1.8.dp,
+    flat: Boolean = false,
 ) {
     Canvas(modifier) {
         val side = min(size.width, size.height)
@@ -54,7 +56,35 @@ fun SketchIcon(
             Offset(centerX + x * side, centerY + y * side)
 
         fun line(x1: Float, y1: Float, x2: Float, y2: Float, seed: Int, width: Float = stroke) {
-            sketchLine(point(x1, y1), point(x2, y2), tint, width, seed, wobble = 0.8f)
+            val start = point(x1, y1)
+            val end = point(x2, y2)
+            if (flat) {
+                drawLine(tint, start, end, width, cap = StrokeCap.Round)
+            } else {
+                sketchLine(start, end, tint, width, seed, wobble = 0.8f)
+            }
+        }
+
+        fun oval(
+            x: Float,
+            y: Float,
+            radiusX: Float,
+            radiusY: Float,
+            seed: Int,
+            width: Float = stroke,
+            wobble: Float = 0.6f,
+        ) {
+            val center = point(x, y)
+            if (flat) {
+                drawOval(
+                    color = tint,
+                    topLeft = Offset(center.x - radiusX * side, center.y - radiusY * side),
+                    size = Size(radiusX * 2f * side, radiusY * 2f * side),
+                    style = Stroke(width = width, cap = StrokeCap.Round),
+                )
+            } else {
+                sketchOval(center, radiusX * side, radiusY * side, tint, width, seed, wobble)
+            }
         }
 
         fun ofsLine(y: Float, seed: Int, width: Float = stroke) {
@@ -62,15 +92,24 @@ fun SketchIcon(
         }
 
         fun circle(radius: Float, seed: Int, width: Float = stroke) {
-            sketchOval(
-                center = point(0f, 0f),
-                radiusX = radius * side,
-                radiusY = radius * side,
-                color = tint,
-                strokeWidth = width,
-                seed = seed,
-                wobble = 0.5f,
-            )
+            if (flat) {
+                drawCircle(
+                    color = tint,
+                    radius = radius * side,
+                    center = point(0f, 0f),
+                    style = Stroke(width = width, cap = StrokeCap.Round),
+                )
+            } else {
+                sketchOval(
+                    center = point(0f, 0f),
+                    radiusX = radius * side,
+                    radiusY = radius * side,
+                    color = tint,
+                    strokeWidth = width,
+                    seed = seed,
+                    wobble = 0.5f,
+                )
+            }
         }
 
         when (icon) {
@@ -128,15 +167,7 @@ fun SketchIcon(
             }
 
             SketchIcon.HINT -> {
-                sketchOval(
-                    center = point(0f, -0.08f),
-                    radiusX = 0.16f * side,
-                    radiusY = 0.19f * side,
-                    color = tint,
-                    strokeWidth = stroke,
-                    seed = 18,
-                    wobble = 0.6f,
-                )
+                oval(x = 0f, y = -0.08f, radiusX = 0.16f, radiusY = 0.19f, seed = 18)
                 line(-0.09f, 0.16f, 0.09f, 0.16f, 19)
                 line(-0.06f, 0.23f, 0.06f, 0.23f, 20)
                 line(-0.03f, 0.3f, 0.03f, 0.3f, 21)
@@ -159,24 +190,36 @@ fun SketchIcon(
                 val sweepAngle = 270f
                 val segments = 16
 
-                repeat(segments) { index ->
-                    val from = (startAngle + sweepAngle * index / segments) * PI / 180.0
-                    val to = (startAngle + sweepAngle * (index + 1) / segments) * PI / 180.0
-                    sketchLine(
-                        start = Offset(
-                            centerX + cos(from).toFloat() * radius,
-                            centerY + sin(from).toFloat() * radius,
-                        ),
-                        end = Offset(
-                            centerX + cos(to).toFloat() * radius,
-                            centerY + sin(to).toFloat() * radius,
-                        ),
+                if (flat) {
+                    drawArc(
                         color = tint,
-                        strokeWidth = stroke,
-                        seed = 24 + index,
-                        wobble = 0.25f,
-                        passes = 1,
+                        startAngle = startAngle,
+                        sweepAngle = sweepAngle,
+                        useCenter = false,
+                        topLeft = Offset(centerX - radius, centerY - radius),
+                        size = Size(radius * 2f, radius * 2f),
+                        style = Stroke(stroke, cap = StrokeCap.Round),
                     )
+                } else {
+                    repeat(segments) { index ->
+                        val from = (startAngle + sweepAngle * index / segments) * PI / 180.0
+                        val to = (startAngle + sweepAngle * (index + 1) / segments) * PI / 180.0
+                        sketchLine(
+                            start = Offset(
+                                centerX + cos(from).toFloat() * radius,
+                                centerY + sin(from).toFloat() * radius,
+                            ),
+                            end = Offset(
+                                centerX + cos(to).toFloat() * radius,
+                                centerY + sin(to).toFloat() * radius,
+                            ),
+                            color = tint,
+                            strokeWidth = stroke,
+                            seed = 24 + index,
+                            wobble = 0.25f,
+                            passes = 1,
+                        )
+                    }
                 }
 
                 val angle = (startAngle + sweepAngle) * PI / 180.0
@@ -190,24 +233,29 @@ fun SketchIcon(
                 )
                 val tip = base + tangent * (0.16f * side)
                 val normal = Offset(-tangent.y, tangent.x) * (0.1f * side)
-                sketchLine(
-                    tip,
-                    base + normal,
-                    tint,
-                    stroke * 1.15f,
-                    45,
-                    0.25f,
-                    passes = 1,
-                )
-                sketchLine(
-                    tip,
-                    base - normal,
-                    tint,
-                    stroke * 1.15f,
-                    46,
-                    0.25f,
-                    passes = 1,
-                )
+                if (flat) {
+                    drawLine(tint, tip, base + normal, stroke * 1.15f, cap = StrokeCap.Round)
+                    drawLine(tint, tip, base - normal, stroke * 1.15f, cap = StrokeCap.Round)
+                } else {
+                    sketchLine(
+                        tip,
+                        base + normal,
+                        tint,
+                        stroke * 1.15f,
+                        45,
+                        0.25f,
+                        passes = 1,
+                    )
+                    sketchLine(
+                        tip,
+                        base - normal,
+                        tint,
+                        stroke * 1.15f,
+                        46,
+                        0.25f,
+                        passes = 1,
+                    )
+                }
             }
 
             SketchIcon.TROPHY -> {
@@ -266,15 +314,7 @@ fun SketchIcon(
 
             SketchIcon.LANGUAGE -> {
                 circle(0.28f, 49)
-                sketchOval(
-                    center = point(0f, 0f),
-                    radiusX = 0.13f * side,
-                    radiusY = 0.28f * side,
-                    color = tint,
-                    strokeWidth = stroke,
-                    seed = 50,
-                    wobble = 0.5f,
-                )
+                oval(x = 0f, y = 0f, radiusX = 0.13f, radiusY = 0.28f, seed = 50, wobble = 0.5f)
                 line(-0.27f, 0f, 0.27f, 0f, 51)
                 line(-0.24f, -0.13f, 0.24f, -0.13f, 52, stroke * 0.8f)
                 line(-0.24f, 0.13f, 0.24f, 0.13f, 53, stroke * 0.8f)

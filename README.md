@@ -59,7 +59,10 @@ for distribution on Google Play and F-Droid.
 - nine languages: English, Russian, Spanish, Portuguese (Brazil), French,
   German, Italian, Ukrainian and Belarusian; the default language comes from
   the system and is changed through the native Android "App language" screen;
-- light and dark themes, plus a "follow system" mode;
+- three color themes (Paper, Ocean, Forest), each with light, dark and
+  follow-system modes;
+- two interface styles: the hand-drawn sketch and a flat style, with the same
+  hand-written board, note and keypad digits in both;
 - settings: theme selection, board line style, same-digit highlighting, a
   shortcut to the system language picker, backup import/export and a link to
   the developer website;
@@ -187,12 +190,15 @@ The script writes `build/sudoku-history.json` in the app's backup format. Use
 ```text
 app/src/main/java/me/zakharenka/sudoku/
 ├── MainActivity.kt          # entry point, edge-to-edge, save on onStop
+├── AppSettingsViewModel.kt  # app-level theme, palette and visual style
 ├── SudokuViewModel.kt       # game state, timer, generation, persistence, import/export
 ├── data/
 │   ├── SettingsStore.kt     # global settings in SharedPreferences
 │   ├── SudokuDataStore.kt   # atomic file storage for the current game and history
 │   ├── SudokuDataCodec.kt   # shared parser/validator
-│   └── ThemeMode.kt         # system / light / dark theme
+│   ├── ThemeMode.kt         # system / light / dark
+│   ├── ThemePalette.kt      # paper / ocean / forest color themes
+│   └── UiStyle.kt           # sketch / flat interface style
 ├── game/
 │   ├── Difficulty.kt        # difficulty levels and clue count
 │   ├── GameRecord.kt        # one saved game and its validation
@@ -204,13 +210,15 @@ app/src/main/java/me/zakharenka/sudoku/
     ├── SudokuScreen.kt      # screen, header, settings and dialogs
     ├── SudokuBoard.kt       # 9×9 board with a hand-drawn grid
     ├── SudokuControls.kt    # top bar, digits, actions, overlays
-    ├── sketch/
-    │   ├── Sketch.kt        # hand-drawn lines, panels, buttons, texture
-    │   ├── SketchIcons.kt   # hand-drawn icons
-    │   └── HandwrittenDigits.kt  # animated pencil digits
-    └── theme/
-        ├── Theme.kt         # light and dark palettes
-        └── Type.kt          # handwritten font
+    ├── theme/
+    │   ├── Theme.kt          # palettes, theme modes, style and painter tokens
+    │   ├── AppComponents.kt  # AppSurface, AppButton, AppSpinner, AppDigit
+    │   ├── ThemeIcons.kt     # AppIcon with sketch and flat variants
+    │   └── Type.kt           # handwritten and system font access
+    └── sketch/
+        ├── Sketch.kt        # hand-drawn lines, panels, buttons, texture
+        ├── SketchIcons.kt   # hand-drawn icon geometry with a flat mode
+        └── HandwrittenDigits.kt  # animated pencil digits
 
 app/src/test/java/me/zakharenka/sudoku/game/   # JUnit tests for game logic
 

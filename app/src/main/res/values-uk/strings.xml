@@ -59,6 +59,13 @@
     <string name="theme_system">Як у системі</string>
     <string name="theme_light">Світла</string>
     <string name="theme_dark">Темна</string>
+    <string name="settings_color_theme">Кольорова тема</string>
+    <string name="theme_paper">Папір</string>
+    <string name="theme_ocean">Океан</string>
+    <string name="theme_forest">Ліс</string>
+    <string name="settings_style">Стиль</string>
+    <string name="style_sketch">Намальований</string>
+    <string name="style_flat">Плоский</string>
     <string name="settings_board">Поле</string>
     <string name="settings_straight_grid">Рівні лінії сітки</string>
     <string name="settings_same_digits">Підсвічувати однакові цифри</string>

@@ -6,7 +6,9 @@ Global settings are stored in `SharedPreferences` under the name `sudoku`:
 
 | Key | Meaning |
 | --- | --- |
-| `theme_mode` | `system`, `light` or `dark` |
+| `theme_mode` | `system`, `light` or `dark` (applies to the selected palette) |
+| `theme_palette` | `paper`, `ocean` or `forest` color theme |
+| `ui_style` | `sketch` or `flat` interface style |
 | `notes_mode` | global notes mode |
 | `fast_input` | global fast mode |
 | `straight_grid` | board line style |

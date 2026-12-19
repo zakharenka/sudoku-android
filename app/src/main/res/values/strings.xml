@@ -59,6 +59,13 @@
     <string name="theme_system">Follow system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="settings_color_theme">Color theme</string>
+    <string name="theme_paper">Paper</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_forest">Forest</string>
+    <string name="settings_style">Style</string>
+    <string name="style_sketch">Hand-drawn</string>
+    <string name="style_flat">Flat</string>
     <string name="settings_board">Board</string>
     <string name="settings_straight_grid">Straight grid lines</string>
     <string name="settings_same_digits">Highlight same digits</string>

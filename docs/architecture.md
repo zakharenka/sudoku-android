@@ -8,6 +8,7 @@ with plain JUnit.
 
 ```text
 MainActivity
+  ├── AppSettingsViewModel (theme, palette, style, board options)
   └── SudokuViewModel (GameUiState)
         ├── SudokuSession      — game rules, history, victory
         ├── SudokuGenerator    — puzzle generation with a single solution
@@ -18,7 +19,8 @@ MainActivity
 SudokuScreen
   ├── SudokuBoard            — 9×9 board rendering
   ├── SudokuControls         — top bar, digits, actions, overlays
-  └── sketch/                — hand-drawn surfaces, buttons, icons
+  ├── theme/                 — colors, palette, style, typography, painter and App* widgets
+  └── sketch/                — low-level sketch drawing and hand-written digits
 ```
 
 ## Boundaries
@@ -29,10 +31,14 @@ SudokuScreen
 - `data/` — SharedPreferences settings and the atomic JSON file. It contains no
   game rules; JSON parsing and validation are shared by normal loading and
   import.
-- `SudokuViewModel` — the only place where rules, the timer, background
-  generation and persistence meet.
-- `ui/` — only renders `GameUiState` and sends actions to the ViewModel. The UI
-  must not compute move legality, victory or mistakes.
+- `SudokuViewModel` — the only place where game rules, the timer, background
+  generation and persistence meet. It does not own theme or visual style state.
+- `AppSettingsViewModel` — app-level appearance settings: color theme, theme
+  mode, sketch/flat style and board display options.
+- `ui/` — only renders `GameUiState` and sends actions to the ViewModels. The
+  UI must not compute move legality, victory or mistakes, and reads colors,
+  fonts, icons, digits and drawing primitives from the `ui/theme` layer instead
+  of calling sketch helpers directly.
 
 ## Data flow
 
@@ -49,7 +55,14 @@ validator used by both normal loading and import.
 
 | File | Responsibility |
 | --- | --- |
-| `SudokuViewModel.kt` | state, timer, generation, persistence, import/export |
+| `SudokuViewModel.kt` | game state, timer, generation, persistence, import/export |
+| `AppSettingsViewModel.kt` | theme mode, color theme, interface style, board options |
+| `data/ThemeMode.kt` | system / light / dark theme mode |
+| `data/ThemePalette.kt` | paper / ocean / forest color palettes |
+| `data/UiStyle.kt` | sketch / flat interface style |
+| `ui/theme/Theme.kt` | palette colors, theme resolution, font and painter tokens |
+| `ui/theme/AppComponents.kt` | style-aware `AppSurface`, `AppButton`, `AppSpinner`, `AppDigit` |
+| `ui/theme/ThemeIcons.kt` | style-aware `AppIcon` |
 | `game/SudokuSession.kt` | rules, undo, victory, game record snapshot |
 | `game/SudokuData.kt` | history model and records derived from solved games |
 | `game/GameRecord.kt` | one saved game and its validation |

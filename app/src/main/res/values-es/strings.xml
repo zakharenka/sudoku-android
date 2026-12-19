@@ -59,6 +59,13 @@
     <string name="theme_system">Seguir el sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
+    <string name="settings_color_theme">Tema de color</string>
+    <string name="theme_paper">Papel</string>
+    <string name="theme_ocean">Océano</string>
+    <string name="theme_forest">Bosque</string>
+    <string name="settings_style">Estilo</string>
+    <string name="style_sketch">Dibujado a mano</string>
+    <string name="style_flat">Plano</string>
     <string name="settings_board">Tablero</string>
     <string name="settings_straight_grid">Líneas rectas de la cuadrícula</string>
     <string name="settings_same_digits">Resaltar los mismos dígitos</string>

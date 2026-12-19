@@ -11,6 +11,7 @@ import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: SudokuViewModel by viewModels()
+    private val appSettings: AppSettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,8 +26,12 @@ class MainActivity : ComponentActivity() {
             ),
         )
         setContent {
-            SudokuTheme(themeMode = viewModel.themeMode) {
-                SudokuScreen(viewModel = viewModel)
+            SudokuTheme(
+                themeMode = appSettings.themeMode,
+                palette = appSettings.themePalette,
+                style = appSettings.uiStyle,
+            ) {
+                SudokuScreen(viewModel = viewModel, appSettings = appSettings)
             }
         }
     }

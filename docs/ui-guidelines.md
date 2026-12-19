@@ -29,12 +29,26 @@
 
 ## Settings
 
-- Settings contain only the theme, board line style, same-digit highlight,
-  language, data import/export, "About" and a link to the developer website
+- Settings contain only the theme mode, color theme, interface style, board
+  line style (sketch style only), same-digit highlight, language, data
+  import/export, "About" and a link to the developer website
   `https://zakharenka.me`.
-- The 9×9 board uses straight grid lines by default. The settings toggle can
-  switch them back to hand-drawn wobbly lines; this affects only the board, not
-  buttons, panels or icons.
+- The color theme is one of three palettes — Paper, Ocean or Forest — and each
+  palette has three modes: system, light and dark. The mode follows the system
+  only in the system option; changing the palette keeps the selected mode.
+- The interface style is either hand-drawn sketch or flat. The flat style
+  applies to the whole interface: solid backgrounds without paper texture,
+  crisp straight borders, no sketch shadows, flat icons and the system
+  sans-serif font for interface text. Board digits, notes, number-pad digits
+  and the number-pad counters stay hand-written in both styles.
+- In the flat style the board grid and outer frame are always straight; the
+  "Straight grid lines" toggle is shown only for the sketch style.
+- Theme, palette and style live in `AppSettingsViewModel`, not in
+  `SudokuViewModel`. Screens use the `App*` components and `SudokuTheme` tokens
+  from `ui/theme`; direct sketch calls belong inside that layer.
+- The 9×9 board uses straight grid lines by default. In sketch style the
+  toggle switches them back to hand-drawn wobbly lines; this affects only the
+  board, not buttons, panels or icons.
 - Same-digit highlighting can be disabled. This removes the highlight and the
   special text colour from cells with the selected digit and from matching note
   digits; peer highlighting remains.
@@ -46,10 +60,11 @@
   position. Note digits are hand-written like board digits, centred in their
   mini-cell and sized to fit. Highlighting a note paints the background of that
   digit only.
-- The selected cell uses a light accent wash with a subtle hand-drawn hatch,
-  and its digits and notes stay in ink. A selected mistake uses the light
-  danger wash with red content. Peer cells use a weaker accent wash. Do not
-  draw an outline square around the selected cell.
+- In sketch style the selected cell uses a light accent wash with a subtle
+  hand-drawn hatch, and its digits and notes stay in ink. In flat style the
+  hatch is omitted and only the clean wash remains. A selected mistake uses the
+  light danger wash with red content. Peer cells use a weaker accent wash. Do
+  not draw an outline square around the selected cell.
 - The language is changed only through the native Android screen
   (`android.settings.APP_LOCALE_SETTINGS`), with no in-app language picker.
 - Import and export use the system file picker (SAF).
@@ -106,19 +121,26 @@
 
 ## Theme and style
 
-- The interface style is a hand-drawn sketch: paper texture, wobbly lines, a
-  square grid with no rounded corners and the Neucha font.
-- Use `SudokuTheme.colors` and `HandFont`, not default Material colours.
-- For panels, buttons, lines and overlays, use the helpers in
-  `ui/sketch/Sketch.kt`; for icons, use `ui/sketch/SketchIcons.kt`.
-- Do not add rounded corners, gradients or "glossy" elements that break the
-  sketch style.
-- Draw new icons in the same hand-drawn style; do not use Material Icons.
-- All large digits (board cells and number-pad keys) are drawn by
-  `ui/sketch/HandwrittenDigits.kt` and animate on input and erase. There is no
-  plain-text digit mode and no handwritten-digits setting.
+- The default interface style is a hand-drawn sketch: paper texture, wobbly
+  lines, a square grid with no rounded corners and the Neucha font.
+- The alternative flat style uses the same color palette: solid surfaces,
+  straight crisp lines, flat icons, no texture and the system sans-serif font.
+- Use `SudokuTheme.colors`, `SudokuTheme.font`, `SudokuTheme.numberFont`,
+  `SudokuTheme.painter` and the `App*` components from `ui/theme`, not default
+  Material colours or raw sketch helpers.
+- For panels, buttons, lines and overlays, use the `App*` helpers in
+  `ui/theme/AppComponents.kt`; for icons, use `AppIcon` from
+  `ui/theme/ThemeIcons.kt`. Low-level sketch helpers stay in `ui/sketch/`.
+- Do not add rounded corners, gradients or "glossy" elements in the sketch
+  style; the flat style also keeps square corners and solid fills.
+- Draw icons through `AppIcon`; do not use Material Icons.
+- All large digits (board cells, notes and number-pad keys) are drawn by
+  `AppDigit`/`HandwrittenDigits.kt`, animate on input and erase, and keep their
+  hand-written forms in both sketch and flat styles. There is no plain-text
+  digit mode and no handwritten-digits setting.
 - The number-pad key shows the large handwritten digit with its remaining count
-  centered underneath; zero is shown and the key stays disabled.
+  centered underneath; zero is shown and the key stays disabled. The count uses
+  the hand-written font in both styles.
 
 ## App icon
 

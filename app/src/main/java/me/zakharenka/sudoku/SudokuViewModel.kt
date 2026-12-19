@@ -22,7 +22,6 @@ import me.zakharenka.sudoku.data.DataTransferResult
 import me.zakharenka.sudoku.data.SettingsStore
 import me.zakharenka.sudoku.data.SudokuDataCodec
 import me.zakharenka.sudoku.data.SudokuDataStore
-import me.zakharenka.sudoku.data.ThemeMode
 import me.zakharenka.sudoku.game.Cell
 import me.zakharenka.sudoku.game.Difficulty
 import me.zakharenka.sudoku.game.GameRecord
@@ -71,15 +70,6 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     private var notesMode = settings.notesMode
     private var fastInput = settings.fastInput
 
-    var themeMode by mutableStateOf(settings.themeMode)
-        private set
-
-    var straightGrid by mutableStateOf(settings.straightGrid)
-        private set
-
-    var sameHighlight by mutableStateOf(settings.sameHighlight)
-        private set
-
     var showErrorsDefault by mutableStateOf(settings.showErrors)
         private set
 
@@ -104,21 +94,6 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
                 startGame(Difficulty.EASY, showErrorsDefault)
             }
         }
-    }
-
-    fun updateThemeMode(mode: ThemeMode) {
-        themeMode = mode
-        settings.themeMode = mode
-    }
-
-    fun updateStraightGrid(enabled: Boolean) {
-        straightGrid = enabled
-        settings.straightGrid = enabled
-    }
-
-    fun updateSameHighlight(enabled: Boolean) {
-        sameHighlight = enabled
-        settings.sameHighlight = enabled
     }
 
     fun openRecords() {

@@ -59,6 +59,13 @@
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
+    <string name="settings_color_theme">Tema de cor</string>
+    <string name="theme_paper">Papel</string>
+    <string name="theme_ocean">Oceano</string>
+    <string name="theme_forest">Floresta</string>
+    <string name="settings_style">Estilo</string>
+    <string name="style_sketch">Desenhado à mão</string>
+    <string name="style_flat">Plano</string>
     <string name="settings_board">Tabuleiro</string>
     <string name="settings_straight_grid">Linhas retas da grade</string>
     <string name="settings_same_digits">Destacar os mesmos dígitos</string>

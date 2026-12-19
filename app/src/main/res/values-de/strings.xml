@@ -59,6 +59,13 @@
     <string name="theme_system">Systemeinstellung</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <string name="settings_color_theme">Farbdesign</string>
+    <string name="theme_paper">Papier</string>
+    <string name="theme_ocean">Ozean</string>
+    <string name="theme_forest">Wald</string>
+    <string name="settings_style">Stil</string>
+    <string name="style_sketch">Handgezeichnet</string>
+    <string name="style_flat">Flach</string>
     <string name="settings_board">Spielfeld</string>
     <string name="settings_straight_grid">Gerade Gitterlinien</string>
     <string name="settings_same_digits">Gleiche Ziffern hervorheben</string>

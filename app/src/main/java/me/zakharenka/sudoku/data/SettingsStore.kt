@@ -28,6 +28,18 @@ class SettingsStore(context: Context) {
             preferences.edit { putString(THEME_MODE_KEY, value.key) }
         }
 
+    var themePalette: ThemePalette
+        get() = ThemePalette.fromKey(preferences.getString(THEME_PALETTE_KEY, null))
+        set(value) {
+            preferences.edit { putString(THEME_PALETTE_KEY, value.key) }
+        }
+
+    var uiStyle: UiStyle
+        get() = UiStyle.fromKey(preferences.getString(UI_STYLE_KEY, null))
+        set(value) {
+            preferences.edit { putString(UI_STYLE_KEY, value.key) }
+        }
+
     var straightGrid: Boolean
         get() = preferences.getBoolean(STRAIGHT_GRID_KEY, true)
         set(value) {
@@ -51,6 +63,8 @@ class SettingsStore(context: Context) {
         const val NOTES_MODE_KEY = "notes_mode"
         const val FAST_INPUT_KEY = "fast_input"
         const val THEME_MODE_KEY = "theme_mode"
+        const val THEME_PALETTE_KEY = "theme_palette"
+        const val UI_STYLE_KEY = "ui_style"
         const val STRAIGHT_GRID_KEY = "straight_grid"
         const val SAME_HIGHLIGHT_KEY = "same_highlight"
         const val SHOW_ERRORS_KEY = "show_errors"

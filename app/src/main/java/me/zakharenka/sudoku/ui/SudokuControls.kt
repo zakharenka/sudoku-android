@@ -45,22 +45,21 @@ import me.zakharenka.sudoku.R
 import me.zakharenka.sudoku.game.Cell
 import me.zakharenka.sudoku.game.Difficulty
 import me.zakharenka.sudoku.game.formatTime
-import me.zakharenka.sudoku.ui.sketch.HandwrittenDigit
-import me.zakharenka.sudoku.ui.sketch.SketchButton
-import me.zakharenka.sudoku.ui.sketch.SketchIcon
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.CLOCK
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.ERASE
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.FAST_INPUT
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.HINT
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.NOTES
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.PAUSE
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.PLAY
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.REFRESH
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.TROPHY
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.UNDO
-import me.zakharenka.sudoku.ui.sketch.SketchSpinner
-import me.zakharenka.sudoku.ui.sketch.SketchSurface
-import me.zakharenka.sudoku.ui.theme.HandFont
+import me.zakharenka.sudoku.ui.theme.AppButton
+import me.zakharenka.sudoku.ui.theme.AppDigit
+import me.zakharenka.sudoku.ui.theme.AppIcon
+import me.zakharenka.sudoku.ui.theme.AppIcon.CLOCK
+import me.zakharenka.sudoku.ui.theme.AppIcon.ERASE
+import me.zakharenka.sudoku.ui.theme.AppIcon.FAST_INPUT
+import me.zakharenka.sudoku.ui.theme.AppIcon.HINT
+import me.zakharenka.sudoku.ui.theme.AppIcon.NOTES
+import me.zakharenka.sudoku.ui.theme.AppIcon.PAUSE
+import me.zakharenka.sudoku.ui.theme.AppIcon.PLAY
+import me.zakharenka.sudoku.ui.theme.AppIcon.REFRESH
+import me.zakharenka.sudoku.ui.theme.AppIcon.TROPHY
+import me.zakharenka.sudoku.ui.theme.AppIcon.UNDO
+import me.zakharenka.sudoku.ui.theme.AppSpinner
+import me.zakharenka.sudoku.ui.theme.AppSurface
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 @Composable
@@ -75,6 +74,8 @@ fun TopToolbar(
     onNewGame: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
+    val font = SudokuTheme.font
+    val numberFont = SudokuTheme.numberFont
     val pauseDescription = stringResource(
         if (paused) R.string.action_resume else R.string.action_pause,
     )
@@ -82,12 +83,12 @@ fun TopToolbar(
     val time = formatTime(elapsedSeconds)
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val timerMinWidth = remember(density, textMeasurer) {
+    val timerMinWidth = remember(density, textMeasurer, font) {
         with(density) {
             textMeasurer.measure(
                 text = "00:00",
                 style = TextStyle(
-                    fontFamily = HandFont,
+                    fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
                 ),
@@ -107,7 +108,7 @@ fun TopToolbar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        SketchSurface(
+        AppSurface(
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 52.dp)
@@ -125,19 +126,20 @@ fun TopToolbar(
                 DifficultyTitle(
                     difficulty = difficulty,
                     onNewGame = onNewGame,
+                    font = font,
                     modifier = Modifier.weight(1f),
                 )
 
                 if (showErrors) {
-                    MistakesCounter(mistakes = mistakes)
+                    MistakesCounter(mistakes = mistakes, font = font, numberFont = numberFont)
                     Spacer(Modifier.width(6.dp))
                 }
 
-                TimerValue(time = time, minWidth = timerMinWidth)
+                TimerValue(time = time, minWidth = timerMinWidth, font = font)
             }
         }
 
-        SketchButton(
+        AppButton(
             onClick = onTogglePause,
             modifier = Modifier
                 .size(52.dp)
@@ -148,14 +150,14 @@ fun TopToolbar(
             seed = 301,
             contentPadding = PaddingValues(0.dp),
         ) {
-            SketchIcon(
+            AppIcon(
                 icon = if (paused) PLAY else PAUSE,
                 tint = colors.accent,
                 modifier = Modifier.size(28.dp),
             )
         }
 
-        SketchButton(
+        AppButton(
             onClick = onNewGame,
             modifier = Modifier
                 .size(52.dp)
@@ -165,7 +167,7 @@ fun TopToolbar(
             seed = 302,
             contentPadding = PaddingValues(0.dp),
         ) {
-            SketchIcon(
+            AppIcon(
                 icon = REFRESH,
                 tint = colors.inkSoft,
                 modifier = Modifier.size(28.dp),
@@ -182,6 +184,7 @@ private val ToolbarTextStyle = TextStyle(
 private fun DifficultyTitle(
     difficulty: Difficulty,
     onNewGame: () -> Unit,
+    font: androidx.compose.ui.text.font.FontFamily,
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
@@ -190,7 +193,7 @@ private fun DifficultyTitle(
         text = stringResource(difficulty.labelRes()),
         style = TextStyle(
             color = colors.ink,
-            fontFamily = HandFont,
+            fontFamily = font,
             fontWeight = FontWeight.Bold,
             platformStyle = PlatformTextStyle(includeFontPadding = false),
         ),
@@ -205,7 +208,11 @@ private fun DifficultyTitle(
 }
 
 @Composable
-private fun MistakesCounter(mistakes: Int) {
+private fun MistakesCounter(
+    mistakes: Int,
+    font: androidx.compose.ui.text.font.FontFamily,
+    numberFont: androidx.compose.ui.text.font.FontFamily,
+) {
     val colors = SudokuTheme.colors
 
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -213,7 +220,7 @@ private fun MistakesCounter(mistakes: Int) {
             text = "×",
             color = colors.danger,
             fontSize = 20.sp,
-            fontFamily = HandFont,
+            fontFamily = font,
             fontWeight = FontWeight.Bold,
             style = ToolbarTextStyle,
         )
@@ -222,7 +229,7 @@ private fun MistakesCounter(mistakes: Int) {
             text = mistakes.toString(),
             color = colors.accent,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = numberFont,
             fontWeight = FontWeight.Bold,
             style = ToolbarTextStyle,
         )
@@ -230,11 +237,15 @@ private fun MistakesCounter(mistakes: Int) {
 }
 
 @Composable
-private fun TimerValue(time: String, minWidth: Dp) {
+private fun TimerValue(
+    time: String,
+    minWidth: Dp,
+    font: androidx.compose.ui.text.font.FontFamily,
+) {
     val colors = SudokuTheme.colors
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SketchIcon(
+        AppIcon(
             icon = CLOCK,
             tint = colors.inkSoft,
             modifier = Modifier.size(18.dp),
@@ -244,7 +255,7 @@ private fun TimerValue(time: String, minWidth: Dp) {
             text = time,
             color = colors.accent,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = font,
             fontWeight = FontWeight.Bold,
             style = ToolbarTextStyle,
             maxLines = 1,
@@ -294,7 +305,7 @@ fun NumberPad(
                     else -> stringResource(R.string.number_remaining, number, remaining)
                 }
 
-                SketchButton(
+                AppButton(
                     onClick = { onNumber(number) },
                     modifier = Modifier
                         .weight(1f)
@@ -319,7 +330,7 @@ fun NumberPad(
                                 .clipToBounds(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            HandwrittenDigit(
+                            AppDigit(
                                 value = number,
                                 color = colors.accent,
                                 seed = 9_000 + number,
@@ -331,7 +342,7 @@ fun NumberPad(
                             text = remaining.toString(),
                             color = colors.ink,
                             fontSize = countSize,
-                            fontFamily = HandFont,
+                            fontFamily = SudokuTheme.numberFont,
                             fontWeight = FontWeight.Bold,
                             lineHeight = countSize * 1.15f,
                             maxLines = 1,
@@ -431,7 +442,7 @@ fun ActionRow(
 }
 
 private data class ActionSpec(
-    val icon: SketchIcon,
+    val icon: AppIcon,
     val label: String,
     val enabled: Boolean,
     val active: Boolean = false,
@@ -442,7 +453,7 @@ private data class ActionSpec(
 
 @Composable
 private fun ActionButton(
-    icon: SketchIcon,
+    icon: AppIcon,
     label: String,
     enabled: Boolean,
     height: Dp,
@@ -456,7 +467,7 @@ private fun ActionButton(
     val contentColor = if (active) colors.accent else colors.inkSoft
     val badgeFontSize = with(LocalDensity.current) { 14.dp.toSp() }
 
-    SketchButton(
+    AppButton(
         onClick = onClick,
         modifier = modifier.height(height),
         enabled = enabled,
@@ -472,7 +483,7 @@ private fun ActionButton(
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier.align(Alignment.Center),
             ) {
-                SketchIcon(
+                AppIcon(
                     icon = icon,
                     tint = contentColor,
                     modifier = Modifier.size(28.dp),
@@ -482,7 +493,7 @@ private fun ActionButton(
                     text = label,
                     color = contentColor,
                     style = TextStyle(
-                        fontFamily = HandFont,
+                        fontFamily = SudokuTheme.font,
                         fontWeight = FontWeight.Bold,
                     ),
                     maxLines = 1,
@@ -499,7 +510,7 @@ private fun ActionButton(
                     text = badge,
                     color = colors.ink,
                     fontSize = badgeFontSize,
-                    fontFamily = HandFont,
+                    fontFamily = SudokuTheme.font,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -515,7 +526,7 @@ fun LoadingOverlay() {
     val colors = SudokuTheme.colors
 
     BoardOverlay {
-        SketchSpinner(
+        AppSpinner(
             color = colors.accent,
             modifier = Modifier.size(44.dp),
         )
@@ -524,7 +535,7 @@ fun LoadingOverlay() {
             text = stringResource(R.string.loading_generating),
             color = colors.inkSoft,
             fontSize = 19.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
         )
     }
 }
@@ -538,7 +549,7 @@ fun PauseOverlay(onResume: () -> Unit) {
             text = stringResource(R.string.pause_title),
             style = TextStyle(
                 color = colors.ink,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = FontWeight.Bold,
             ),
             maxLines = 1,
@@ -553,7 +564,7 @@ fun PauseOverlay(onResume: () -> Unit) {
             text = stringResource(R.string.pause_subtitle),
             color = colors.inkSoft,
             fontSize = 16.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
         )
         Spacer(Modifier.height(18.dp))
         OverlayButton(
@@ -575,7 +586,7 @@ fun WinOverlay(
     val colors = SudokuTheme.colors
 
     BoardOverlay {
-        SketchIcon(
+        AppIcon(
             icon = TROPHY,
             tint = colors.accent,
             modifier = Modifier.size(50.dp),
@@ -585,7 +596,7 @@ fun WinOverlay(
             text = stringResource(R.string.win_title),
             style = TextStyle(
                 color = colors.success,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = FontWeight.Bold,
             ),
             maxLines = 1,
@@ -600,7 +611,7 @@ fun WinOverlay(
             text = formatTime(elapsedSeconds),
             style = TextStyle(
                 color = colors.ink,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp,
             ),
@@ -617,7 +628,7 @@ fun WinOverlay(
                 text = stringResource(R.string.win_new_record),
                 color = colors.accent,
                 fontSize = 17.sp,
-                fontFamily = HandFont,
+                fontFamily = SudokuTheme.font,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -666,7 +677,7 @@ fun OverlayButton(
 ) {
     val colors = SudokuTheme.colors
 
-    SketchButton(
+    AppButton(
         onClick = onClick,
         modifier = Modifier
             .heightIn(min = 48.dp)
@@ -681,7 +692,7 @@ fun OverlayButton(
             text = text,
             color = if (primary) colors.accent else colors.inkSoft,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = SudokuTheme.font,
             fontWeight = FontWeight.Bold,
         )
     }

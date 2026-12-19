@@ -59,6 +59,13 @@
     <string name="theme_system">Suivre le système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+    <string name="settings_color_theme">Thème de couleur</string>
+    <string name="theme_paper">Papier</string>
+    <string name="theme_ocean">Océan</string>
+    <string name="theme_forest">Forêt</string>
+    <string name="settings_style">Style</string>
+    <string name="style_sketch">Dessiné à la main</string>
+    <string name="style_flat">Plat</string>
     <string name="settings_board">Grille</string>
     <string name="settings_straight_grid">Lignes droites de la grille</string>
     <string name="settings_same_digits">Surligner les mêmes chiffres</string>
