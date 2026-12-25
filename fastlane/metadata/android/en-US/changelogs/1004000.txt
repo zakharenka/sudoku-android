@@ -1,0 +1,1 @@
+Sudoku 1.4.0: three color themes (Paper, Ocean, Forest) with light, dark and system modes, a flat interface style, and an option to turn on notes automatically after entering a digit.

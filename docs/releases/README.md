@@ -2,6 +2,7 @@
 
 Each release adds a short entry here and a matching `<version>.md` file.
 
+- [1.4.0](1.4.0.md) — color themes, flat interface style and automatic notes after a digit
 - [1.3.2](1.3.2.md) — notes no longer reveal whether an entry was correct
 - [1.3.1](1.3.1.md) — fast-mode highlighting and a clearer hand-written notes grid
 - [1.3.0](1.3.0.md) — fast input mode and support for Android 8.0 and newer

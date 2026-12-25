@@ -1,0 +1,1 @@
+Sudoku 1.4.0: tres temas de color (Papel, Océano, Bosque) con modos claro, oscuro y del sistema, un estilo plano de interfaz y una opción para activar las notas automáticamente después de introducir un dígito.
