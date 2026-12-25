@@ -30,9 +30,9 @@
 ## Settings
 
 - Settings contain only the theme mode, color theme, interface style, board
-  line style (sketch style only), same-digit highlight, language, data
-  import/export, "About" and a link to the developer website
-  `https://zakharenka.me`.
+  line style (sketch style only), same-digit highlight, automatic notes after
+  digit entry, language, data import/export, "About" and a link to the developer
+  website `https://zakharenka.me`.
 - The color theme is one of three palettes — Paper, Ocean or Forest — and each
   palette has three modes: system, light and dark. The mode follows the system
   only in the system option; changing the palette keeps the selected mode.
@@ -52,6 +52,9 @@
 - Same-digit highlighting can be disabled. This removes the highlight and the
   special text colour from cells with the selected digit and from matching note
   digits; peer highlighting remains.
+- The **Turn on notes after entering a digit** checkbox is in the Board
+  section below same-digit highlighting and is off by default. When notes
+  turn on automatically, the Notes button shows its active state.
 - In fast mode the armed digit is highlighted on the board immediately, without
   waiting for a cell tap. A matching note highlights only that note digit, not
   the whole cell. The same note-digit highlight applies in normal mode when a

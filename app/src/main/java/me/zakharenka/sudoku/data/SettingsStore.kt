@@ -16,6 +16,12 @@ class SettingsStore(context: Context) {
             preferences.edit { putBoolean(NOTES_MODE_KEY, value) }
         }
 
+    var autoNotesAfterEntry: Boolean
+        get() = preferences.getBoolean(AUTO_NOTES_AFTER_ENTRY_KEY, false)
+        set(value) {
+            preferences.edit { putBoolean(AUTO_NOTES_AFTER_ENTRY_KEY, value) }
+        }
+
     var fastInput: Boolean
         get() = preferences.getBoolean(FAST_INPUT_KEY, false)
         set(value) {
@@ -61,6 +67,7 @@ class SettingsStore(context: Context) {
     private companion object {
         const val PREFERENCES = "sudoku"
         const val NOTES_MODE_KEY = "notes_mode"
+        const val AUTO_NOTES_AFTER_ENTRY_KEY = "auto_notes_after_entry"
         const val FAST_INPUT_KEY = "fast_input"
         const val THEME_MODE_KEY = "theme_mode"
         const val THEME_PALETTE_KEY = "theme_palette"

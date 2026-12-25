@@ -10,6 +10,7 @@ Global settings are stored in `SharedPreferences` under the name `sudoku`:
 | `theme_palette` | `paper`, `ocean` or `forest` color theme |
 | `ui_style` | `sketch` or `flat` interface style |
 | `notes_mode` | global notes mode |
+| `auto_notes_after_entry` | automatically turn on notes after digit entry (default `false`) |
 | `fast_input` | global fast mode |
 | `straight_grid` | board line style |
 | `same_highlight` | same-digit highlight |

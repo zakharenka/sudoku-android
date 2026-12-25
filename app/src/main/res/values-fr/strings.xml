@@ -69,6 +69,7 @@
     <string name="settings_board">Grille</string>
     <string name="settings_straight_grid">Lignes droites de la grille</string>
     <string name="settings_same_digits">Surligner les mêmes chiffres</string>
+    <string name="settings_auto_notes_after_entry">Activer les notes après la saisie d’un chiffre</string>
     <string name="settings_language_current">Langue : %1$s</string>
     <string name="settings_language_open">Changer de langue</string>
     <string name="settings_about">À propos</string>

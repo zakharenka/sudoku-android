@@ -282,6 +282,8 @@ fun SudokuScreen(
             onStraightGridChange = appSettings::updateStraightGrid,
             sameHighlight = appSettings.sameHighlight,
             onSameHighlightChange = appSettings::updateSameHighlight,
+            autoNotesAfterEntry = viewModel.autoNotesAfterEntry,
+            onAutoNotesAfterEntryChange = viewModel::updateAutoNotesAfterEntry,
             onExport = viewModel::exportData,
             onImport = viewModel::importData,
             onDismiss = { showSettings = false },
@@ -1385,6 +1387,8 @@ private fun SettingsDialog(
     onStraightGridChange: (Boolean) -> Unit,
     sameHighlight: Boolean,
     onSameHighlightChange: (Boolean) -> Unit,
+    autoNotesAfterEntry: Boolean,
+    onAutoNotesAfterEntryChange: (Boolean) -> Unit,
     onExport: (Uri, (DataTransferResult) -> Unit) -> Unit,
     onImport: (Uri, (DataTransferResult) -> Unit) -> Unit,
     onDismiss: () -> Unit,
@@ -1551,6 +1555,15 @@ private fun SettingsDialog(
             checked = sameHighlight,
             seed = 836,
             onToggle = { onSameHighlightChange(!sameHighlight) },
+        )
+
+        Spacer(Modifier.height(6.dp))
+
+        SettingsCheckRow(
+            label = stringResource(R.string.settings_auto_notes_after_entry),
+            checked = autoNotesAfterEntry,
+            seed = 837,
+            onToggle = { onAutoNotesAfterEntryChange(!autoNotesAfterEntry) },
         )
 
         Spacer(Modifier.height(6.dp))

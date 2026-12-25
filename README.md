@@ -63,9 +63,9 @@ for distribution on Google Play and F-Droid.
   follow-system modes;
 - two interface styles: the hand-drawn sketch and a flat style, with the same
   hand-written board, note and keypad digits in both;
-- settings: theme selection, board line style, same-digit highlighting, a
-  shortcut to the system language picker, backup import/export and a link to
-  the developer website;
+- settings: theme selection, board line style, same-digit highlighting,
+  automatic notes after digit entry, a shortcut to the system language picker,
+  backup import/export and a link to the developer website;
 - straight grid lines on the 9×9 board by default, with an option to switch
   back to hand-drawn wobbly lines;
 - the current game is saved to a local file when the app goes to the

@@ -70,6 +70,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     private var notesMode = settings.notesMode
     private var fastInput = settings.fastInput
 
+    var autoNotesAfterEntry by mutableStateOf(settings.autoNotesAfterEntry)
+        private set
+
     var showErrorsDefault by mutableStateOf(settings.showErrors)
         private set
 
@@ -161,7 +164,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
-        val outcome = session.enter(armed)
+        val outcome = applyDigit(session, armed)
         if (outcome.changed || outcome.won) {
             handleOutcome(session, outcome)
         } else {
@@ -189,7 +192,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         val session = session ?: return
-        handleOutcome(session, session.enter(number))
+        handleOutcome(session, applyDigit(session, number))
     }
 
     fun pressPadNumber(number: Int) {
@@ -203,7 +206,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         if (!fastInput) {
-            handleOutcome(session, session.enter(number))
+            handleOutcome(session, applyDigit(session, number))
             return
         }
 
@@ -250,9 +253,13 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         session.toggleNotes()
-        notesMode = session.notesMode
-        settings.notesMode = notesMode
+        saveNotesMode(session.notesMode)
         refresh()
+    }
+
+    fun updateAutoNotesAfterEntry(enabled: Boolean) {
+        autoNotesAfterEntry = enabled
+        settings.autoNotesAfterEntry = enabled
     }
 
     fun toggleFastInput() {
@@ -474,6 +481,20 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
                 startTimer()
             }
         }
+    }
+
+    private fun applyDigit(session: SudokuSession, number: Int): MoveOutcome {
+        val outcome = session.enter(number, autoNotesAfterEntry)
+        if (session.notesMode != notesMode) {
+            saveNotesMode(session.notesMode)
+            uiState = uiState.copy(armedNumber = null)
+        }
+        return outcome
+    }
+
+    private fun saveNotesMode(enabled: Boolean) {
+        notesMode = enabled
+        settings.notesMode = enabled
     }
 
     private fun handleOutcome(session: SudokuSession, outcome: MoveOutcome) {

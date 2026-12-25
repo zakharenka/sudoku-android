@@ -99,7 +99,7 @@ class SudokuSession(
         return MoveOutcome(changed = true)
     }
 
-    fun enter(number: Int): MoveOutcome {
+    fun enter(number: Int, autoNotesAfterEntry: Boolean = false): MoveOutcome {
         if (won || number !in 1..SIZE) {
             return MoveOutcome()
         }
@@ -152,6 +152,10 @@ class SudokuSession(
 
         pushHistory(entry)
         val finished = checkWin()
+
+        if (autoNotesAfterEntry && !finished && (correct || !showErrors)) {
+            notesMode = true
+        }
 
         return MoveOutcome(changed = true, won = finished)
     }

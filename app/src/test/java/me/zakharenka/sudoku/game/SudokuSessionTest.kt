@@ -116,6 +116,61 @@ class SudokuSessionTest {
     }
 
     @Test
+    fun correctEntryKeepsNotesOffByDefault() {
+        val session = SudokuSession(Difficulty.EASY, solution, puzzleWithBlanks(0, 1))
+
+        assertTrue(session.enter(5).changed)
+        assertFalse(session.notesMode)
+    }
+
+    @Test
+    fun autoNotesTurnsOnAfterCorrectEntryAndAppliesToTheNextCell() {
+        val session = SudokuSession(Difficulty.EASY, solution, puzzleWithBlanks(0, 1))
+
+        assertTrue(session.enter(5, autoNotesAfterEntry = true).changed)
+        assertTrue(session.notesMode)
+        assertEquals(0, session.selected)
+        assertEquals(5, session.cells[0].value)
+
+        session.select(1)
+        assertTrue(session.enter(3, autoNotesAfterEntry = true).changed)
+        assertEquals(0, session.cells[1].value)
+        assertEquals(setOf(3), session.cells[1].notes)
+    }
+
+    @Test
+    fun autoNotesWaitsForACorrectEntryWhenMistakesAreShown() {
+        val session = SudokuSession(Difficulty.EASY, solution, puzzleWithBlanks(0, 1))
+
+        assertTrue(session.enter(1, autoNotesAfterEntry = true).changed)
+        assertFalse(session.notesMode)
+        assertTrue(session.enter(5, autoNotesAfterEntry = true).changed)
+        assertTrue(session.notesMode)
+    }
+
+    @Test
+    fun autoNotesTurnsOnEvenForAWrongDigitWhenMistakesAreHidden() {
+        val session = SudokuSession(
+            difficulty = Difficulty.EASY,
+            solution = solution,
+            puzzle = puzzleWithBlanks(0, 1),
+            showErrors = false,
+        )
+
+        assertTrue(session.enter(1, autoNotesAfterEntry = true).changed)
+        assertTrue(session.notesMode)
+        assertFalse(session.cells[0].error)
+    }
+
+    @Test
+    fun autoNotesStaysOffAfterTheWinningEntry() {
+        val session = SudokuSession(Difficulty.EASY, solution, puzzleWithBlanks(0))
+
+        assertTrue(session.enter(5, autoNotesAfterEntry = true).won)
+        assertFalse(session.notesMode)
+    }
+
+    @Test
     fun eraseClearsValueAndNotes() {
         val session = SudokuSession(Difficulty.EASY, solution, puzzleWithBlanks(0))
 

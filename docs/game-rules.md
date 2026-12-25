@@ -13,6 +13,11 @@
 - A digit fills the selected non-given cell, replacing a previous value if
   present.
 - Notes mode writes candidate digits into an empty cell.
+- **Turn on notes after entering a digit** is off by default. When enabled,
+  entering a correct digit turns on notes mode and keeps the selected cell.
+  In a game with hidden mistakes, any changed digit entry turns on notes mode
+  so the switch does not reveal whether the digit was correct.
+  Hints and the winning entry do not trigger the switch.
 - Placing a digit clears that digit from the notes of its peers (same row,
   column and box), even when the digit turns out to be wrong. This keeps notes
   from revealing whether an entry was correct in games with hidden mistakes.
@@ -34,8 +39,10 @@
 - In fast mode any non-given cell can be written over, including a cell filled
   by a hint. Givens are selected but never changed.
 - Arming is cleared on a new game, on victory, when the digit is fully placed
-  and when the mode is turned off. The armed digit is not saved with the game;
-  the mode itself is saved with the settings.
+  and when the mode is turned off. Switching to notes mode automatically also
+  clears the armed digit, so the player picks a candidate for the next tap.
+  The armed digit is not saved with the game; the mode itself is saved with
+  the settings.
 - Keyboard input keeps the cell-first order: a typed digit fills the selected
   cell and does not arm anything.
 - Undo reverts the last move.
